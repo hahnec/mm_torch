@@ -5,6 +5,13 @@ import numpy as np
 import scipy.ndimage as ndimage
 from skimage.restoration import unwrap_phase
 
+def canvas_to_rgb(canvas):
+    canvas.draw()
+    if hasattr(canvas, "tostring_rgb"):
+        w, h = canvas.get_width_height()
+        return np.frombuffer(canvas.tostring_rgb(), dtype=np.uint8).reshape(h, w, 3)
+    return np.asarray(canvas.buffer_rgba())[:, :, :3]
+
 def plot_fiber(raw_azimuth, linr=10, intensity=None, mask=None, window=5, n=10, option='quiver', dpi=100):
 
 	H, W = raw_azimuth.shape[:2]
@@ -55,7 +62,7 @@ def plot_fiber(raw_azimuth, linr=10, intensity=None, mask=None, window=5, n=10, 
 	canvas = FigureCanvas(fig)
 	canvas.draw()
 	# numpy array conversion
-	quiver_img = np.frombuffer(canvas.tostring_rgb(), dtype='uint8').reshape(H, W, 3)
+	quiver_img = canvas_to_rgb(canvas)
 	plt.close(fig)
 
 	# color bar figure
@@ -71,7 +78,7 @@ def plot_fiber(raw_azimuth, linr=10, intensity=None, mask=None, window=5, n=10, 
 	canvas_cb = FigureCanvas(fig_cb)
 	canvas_cb.draw()
 	w_cb, h_cb = fig_cb.get_size_inches() * fig_cb.get_dpi()
-	colorbar_img = np.frombuffer(canvas_cb.tostring_rgb(), dtype='uint8').reshape(int(h_cb), int(w_cb), 3)
+	colorbar_img = canvas_to_rgb(canvas_cb)
 	plt.close(fig_cb)
 
 	return quiver_img, colorbar_img
