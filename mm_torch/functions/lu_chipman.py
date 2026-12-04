@@ -32,7 +32,7 @@ def lu_chipman(
 
     # construct MR
     MR = torch.zeros_like(M)
-    MR[:, 0, 0] = 1
+    MR[..., 0, 0] = 1
     MR[..., 1:4, 1:4] = U_R @ S_R @ V_R
 
     # depolarization
